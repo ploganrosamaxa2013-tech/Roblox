@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Games</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:100%;height:100vh;overflow:hidden;font-family:Arial,sans-serif;background:#080d19}
+.landing{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:13px;background:radial-gradient(ellipse at center,#19365b,transparent 75%),linear-gradient(145deg,#080d19,#101d35,#080d19)}
+.glow{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(110px);opacity:.25;pointer-events:none}
+.glow.one{top:-120px;left:-100px;background:#2879ff;animation:glow1 12s infinite alternate}
+.glow.two{bottom:-120px;right:-100px;background:#6845ff;animation:glow2 14s infinite alternate}
+@keyframes glow1{to{transform:translate(180px,150px)}}@keyframes glow2{to{transform:translate(-180px,-130px)}}
+.game-row{position:relative;z-index:2;width:100%;flex-shrink:0;overflow:hidden}
+.track{display:flex;width:max-content;gap:12px;will-change:transform;animation:leftMove 70s linear infinite}
+.track.reverse{animation-name:rightMove;animation-duration:84s}
+@keyframes leftMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes rightMove{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.game-card{width:140px;height:112px;flex-shrink:0;overflow:hidden;border-radius:12px;background:#182d4b;border:1px solid rgba(120,180,255,.25);box-shadow:0 5px 18px rgba(0,0,0,.3)}
+.image-box{width:100%;height:80px;background:#244d83}.game-image{width:100%;height:100%;object-fit:cover;display:block}
+.game-name{height:31px;padding:0 5px;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-buttons{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(280px,80%);display:flex;flex-direction:column;gap:13px}
+.menu-button{width:100%;height:55px;border-radius:12px;border:1px solid rgba(255,255,255,.25);color:white;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:.2s}
+.menu-button:active{transform:scale(.96)}.signup-button{background:#2879e9}.signin-button{background:#263b58}
+.overlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.76);backdrop-filter:blur(7px)}
+.overlay.active{display:flex}
+.account-window{position:relative;width:100%;max-width:390px;max-height:85vh;overflow-y:auto;padding:25px 21px;border-radius:18px;background:linear-gradient(145deg,#1c3558,#101d32);border:1px solid rgba(130,185,255,.3);box-shadow:0 15px 50px rgba(0,0,0,.5);color:white;animation:windowOpen .25s ease}
+@keyframes windowOpen{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.close-button{position:absolute;top:13px;right:13px;width:35px;height:35px;border:none;border-radius:10px;background:rgba(255,255,255,.1);color:white;font-size:23px;cursor:pointer}
+.window-title{font-size:23px;font-weight:bold;margin-bottom:7px}.window-description{color:#a9bfdc;font-size:13px;margin-bottom:23px;line-height:1.5}
+.account-input{display:block;width:100%;height:47px;margin-bottom:12px;padding:0 13px;border:1px solid rgba(150,190,255,.2);border-radius:10px;background:rgba(5,15,30,.55);color:white;outline:none;font-size:14px;color-scheme:dark}
+.account-input:focus{border-color:#4899ff}.account-input::placeholder{color:#8295b0}
+.submit-button{width:100%;height:48px;margin-top:5px;border:none;border-radius:10px;background:#2679e9;color:white;font-size:15px;font-weight:bold;cursor:pointer}
+.account-list{display:flex;flex-direction:column;gap:9px;max-height:190px;overflow-y:auto;margin-bottom:17px}
+.account-item{width:100%;min-height:57px;padding:10px 13px;display:flex;align-items:center;gap:12px;border:1px solid rgba(140,190,255,.2);border-radius:10px;background:rgba(5,15,30,.4);color:white;text-align:left;cursor:pointer}
+.account-item.selected{border-color:#3d9aff;background:rgba(40,120,220,.25)}
+.account-avatar{width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#294d78;border-radius:9px;font-size:19px}
+.account-info{display:flex;flex-direction:column;gap:4px}.account-info strong{font-size:14px}.account-info small{color:#9bb6d8;font-size:10px}
+.empty-list{padding:15px;color:#9aabc0;font-size:13px;background:rgba(5,15,30,.3);border-radius:9px;text-align:center}
+.message{min-height:20px;margin-top:12px;font-size:12px;line-height:1.5;color:#8dc5ff}
+.switch-text{margin-top:18px;text-align:center;font-size:13px;color:#a9bfdc}.switch-text span{color:#65aaff;font-weight:bold;cursor:pointer}
+.email-login-fields{display:none}.email-login-fields.active{display:block}
+.player-menu{display:none;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;background:white;color:#111;overflow:hidden}
+.player-menu.active{display:block}
+.hamburger{position:absolute;top:17px;left:16px;width:38px;height:38px;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;z-index:5}
+.hamburger span{width:23px;height:2.5px;background:#222;border-radius:5px}
+.player-menu-title{position:absolute;top:25px;left:68px;font-size:19px;font-weight:bold;color:#171717}
+.sidebar-backdrop{position:absolute;inset:0;z-index:19;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:.25s}
+.sidebar-backdrop.open{opacity:1;visibility:visible}
+.sidebar{position:absolute;top:0;left:0;z-index:20;width:min(300px,82%);height:100%;background:#f5f5f5;transform:translateX(-105%);transition:transform .3s ease;box-shadow:5px 0 25px rgba(0,0,0,.12);display:flex;flex-direction:column}
+.sidebar.open{transform:translateX(0)}
+.sidebar-header{position:relative;min-height:125px;background:#e5e5e5;display:flex;align-items:center;padding:20px;border-bottom:1px solid #ddd}
+.sidebar-user{display:flex;align-items:center;gap:13px}.sidebar-avatar{width:53px;height:53px;border-radius:13px;background:white;display:flex;justify-content:center;align-items:center;font-size:28px;border:1px solid #ddd}
+.sidebar-username{font-size:17px;font-weight:bold;color:#222;word-break:break-word}.sidebar-label{margin-top:5px;color:#777;font-size:11px}
+.sidebar-close{position:absolute;right:13px;top:13px;width:30px;height:30px;border:0;background:transparent;font-size:25px;color:#333;cursor:pointer}
+.sidebar-content{flex:1;padding:16px}.sidebar-divider{width:100%;height:1px;background:#ddd;margin:5px 0 12px}
+.sidebar-settings-button{width:100%;height:43px;padding:0 12px;display:flex;align-items:center;gap:12px;border:0;border-radius:8px;background:transparent;color:#222;font-size:14px;text-align:left;cursor:pointer}
+.sidebar-settings-button:active{background:#e5e5e5}.settings-icon{font-size:17px}
+.settings-page,.account-info-page{display:none;position:absolute;inset:0;z-index:10;background:#fff;color:#171717}
+.settings-page.active,.account-info-page.active{display:block;animation:settingsOpen .2s ease}
+@keyframes settingsOpen{from{opacity:0}to{opacity:1}}
+.page-topbar{position:absolute;top:0;left:0;width:100%;height:65px;display:flex;align-items:center;padding-left:13px;gap:10px;background:#fff}
+.page-back{width:35px;height:35px;border:0;background:transparent;color:#222;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.page-title{font-size:19px;font-weight:bold;color:#171717}
+.account-info-button{position:absolute;top:78px;left:15px;right:15px;width:calc(100% - 30px);height:52px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;border:1px solid #e5e5e5;border-radius:9px;background:white;color:#222;font-size:14px;text-align:left;cursor:pointer}
+.account-info-button:active{background:#f5f5f5}.account-info-arrow{font-size:22px;color:#777}
+.info-content{position:absolute;top:78px;left:15px;right:15px;display:flex;flex-direction:column;gap:12px;max-height:calc(100% - 90px);overflow-y:auto;padding-bottom:15px}
+.info-row{min-height:67px;padding:10px 12px;border:1px solid #e5e5e5;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.info-left{min-width:0;display:flex;flex-direction:column;gap:6px}.info-label{font-size:12px;color:#777}
+.info-value{font-size:15px;color:#222;font-weight:bold;word-break:break-all}.info-actions{flex-shrink:0;display:flex;align-items:center;gap:6px}
+.edit-button{flex-shrink:0;width:39px;height:39px;border:0;border-radius:8px;background:#f0f0f0;font-size:19px;cursor:pointer}
+.edit-button:active{background:#ddd}.help-button{font-size:18px}.delete-button{font-size:18px}
+.enter-age-button{flex-shrink:0;height:37px;padding:0 12px;border:0;border-radius:8px;background:#2679e9;color:white;font-size:12px;font-weight:bold;cursor:pointer}
+.enter-age-button:active{background:#1765cc}
+.edit-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.55)}
+.edit-overlay.active{display:flex}
+.edit-window{width:100%;max-width:360px;max-height:88vh;overflow-y:auto;padding:22px 19px;background:white;border-radius:15px;box-shadow:0 10px 40px rgba(0,0,0,.25);color:#222;animation:windowOpen .2s ease}
+.edit-heading{font-size:20px;font-weight:bold;margin-bottom:8px}.edit-description{font-size:13px;color:#777;line-height:1.5;margin-bottom:18px}
+.edit-input{width:100%;height:45px;padding:0 12px;margin-bottom:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;outline:none;color:#222;background:white}
+.edit-input:focus{border-color:#3789ee}.edit-input[type="date"]{color-scheme:light}
+.captcha-box{padding:14px;margin:5px 0 12px;background:#f2f5f9;border:1px solid #e2e7ef;border-radius:9px;text-align:center}
+.captcha-question{font-size:19px;font-weight:bold;letter-spacing:1px;margin-bottom:10px}
+.edit-actions{display:flex;gap:9px;margin-top:8px}
+.cancel-edit,.confirm-edit{height:45px;flex:1;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.cancel-edit{background:#eee;color:#333}.confirm-edit{background:#2679e9;color:white}
+.edit-message{font-size:12px;min-height:18px;margin-top:10px;color:#d33;line-height:1.4}
+
+/* OWNER SUBMISSIONS: dumaloq tugma, o'ng yuqori burchak */
+.submissions-button{
+position:absolute;
+top:14px;
+right:14px;
+width:44px;
+height:44px;
+padding:0;
+border:1px solid #dedede;
+border-radius:50%;
+background:#fff;
+color:#222;
+font-size:19px;
+font-weight:bold;
+cursor:pointer;
+display:none;
+z-index:16;
+align-items:center;
+justify-content:center;
+box-shadow:0 2px 9px rgba(0,0,0,.10);
+}
+.submissions-button:active{background:#ededed;transform:scale(.94)}
+.submissions-button::before{content:"≡";font-size:23px;line-height:1}
+.submissions-page{display:none;position:absolute;inset:0;z-index:25;background:white;color:#171717}
+.submissions-page.active{display:block}
+.submissions-header{position:absolute;top:0;left:0;width:100%;height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid #eee;background:white}
+.submissions-title{font-size:19px;font-weight:bold}
+.submissions-close{width:38px;height:38px;border:0;border-radius:8px;background:#f1f1f1;color:#222;font-size:25px;cursor:pointer}
+
+/* SUBMISSIONS UI */
+.submit-menu-page,.submit-new-page,.my-submissions-page,.submission-view-page{display:none;position:absolute;inset:0;z-index:26;background:#fff;color:#171717;overflow-y:auto}
+.submit-menu-page.active,.submit-new-page.active,.my-submissions-page.active,.submission-view-page.active{display:block}
+.submit-menu-actions{position:absolute;top:90px;left:16px;right:16px;display:flex;flex-direction:column;gap:14px}
+.submit-menu-choice{width:100%;height:58px;border:1px solid #e4e4e4;border-radius:10px;background:#fff;color:#222;font-size:15px;font-weight:bold;text-align:left;padding:0 17px;cursor:pointer}
+.submit-menu-choice:active{background:#f3f3f3}
+.submit-back{width:38px;height:38px;border:0;border-radius:8px;background:#f1f1f1;color:#222;font-size:29px;line-height:1;cursor:pointer}
+.submit-form{position:absolute;top:78px;left:15px;right:15px;bottom:12px;overflow-y:auto;padding-bottom:12px}
+.submit-label{display:block;margin:14px 0 7px;color:#333;font-size:13px;font-weight:bold}
+.submit-field{display:block;width:100%;height:44px;padding:0 12px;border:1px solid #ddd;border-radius:8px;background:white;color:#222;font-size:14px;outline:none}
+.submit-field:focus{border-color:#3488ee}.submit-description{height:105px;padding:11px 12px;resize:vertical;line-height:1.4}
+.submit-counter{margin-top:5px;text-align:right;color:#888;font-size:11px}.submit-file{width:100%;padding:10px;border:1px dashed #bbb;border-radius:8px;background:#fafafa;color:#444;font-size:12px}
+.submit-file-name{margin-top:5px;color:#777;font-size:11px}.send-submission-button{width:100%;height:47px;margin-top:19px;border:0;border-radius:9px;background:#bdbdbd;color:#fff;font-size:15px;font-weight:bold;cursor:not-allowed;transition:.2s}
+.send-submission-button.ready{background:#20a65a;cursor:pointer}.submission-form-message{min-height:20px;margin-top:9px;font-size:12px;color:#d33}
+.submission-list{position:absolute;top:76px;left:14px;right:14px;bottom:12px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:10px}
+.submission-list-item{width:100%;min-height:52px;padding:8px 10px 8px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e5e5e5;border-radius:9px;background:#fff;color:#222}
+.submission-list-user{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:bold}.submission-view-button{flex-shrink:0;width:65px;height:35px;border:0;border-radius:7px;background:#2679e9;color:white;font-size:12px;font-weight:bold;cursor:pointer}
+.submission-empty{padding:18px;border:1px solid #eee;border-radius:9px;color:#888;text-align:center;font-size:13px}
+.submission-view-content{position:absolute;top:76px;left:15px;right:15px;bottom:75px;overflow-y:auto;padding-bottom:10px}.submission-detail{margin-bottom:16px}.submission-detail-label{margin-bottom:5px;color:#777;font-size:12px}
+.submission-detail-value{color:#222;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.submission-screenshot{display:block;max-width:100%;max-height:260px;margin-top:7px;border-radius:8px;object-fit:contain;border:1px solid #eee}
+.roblox-copy-row{display:flex;align-items:center;gap:8px}.roblox-copy-row .submission-detail-value{flex:1}.copy-roblox-button{height:34px;padding:0 11px;border:0;border-radius:7px;background:#2679e9;color:white;font-size:12px;font-weight:bold;cursor:pointer}
+.submission-view-close{position:absolute;left:15px;right:15px;bottom:14px;width:calc(100% - 30px);height:44px;border:0;border-radius:9px;background:#e53935;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
+.signout-button{width:100%;height:45px;margin-top:22px;border:0;border-radius:9px;background:#e53935;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
+
+@media(min-width:700px){.landing{gap:17px}.track{gap:18px}.game-card{width:190px;height:145px}.image-box{height:108px}.game-name{height:36px;font-size:13px}.menu-buttons{width:300px}}
+</style>
+</head>
+<body>
+<div class="landing" id="landing"><div class="glow one"></div><div class="glow two"></div></div>
+<div class="menu-buttons" id="menuButtons"><button class="menu-button signup-button" id="openSignup">Sign Up</button><button class="menu-button signin-button" id="openSignin">Sign In</button></div>
+<div class="overlay" id="signupOverlay"><div class="account-window">
+<button class="close-button" data-close="signupOverlay">×</button><div class="window-title">Sign Up</div><div class="window-description">Create your account.</div>
+<input class="account-input" id="newUsername" placeholder="Username" maxlength="20" autocomplete="off">
+<input class="account-input" id="newPassword" type="password" placeholder="Password" maxlength="64">
+<input class="account-input" id="newBirthDate" type="date" aria-label="Birth Date">
+<button class="submit-button" id="createAccount">Create Account</button><div class="message" id="signupMessage"></div>
+<div class="switch-text">Already have an account? <span id="goSignin">Sign In</span></div></div></div>
+<div class="overlay" id="signinOverlay"><div class="account-window">
+<button class="close-button" data-close="signinOverlay">×</button><div class="window-title">Sign In</div><div class="window-description">Enter your account details.</div>
+<div class="account-list" id="accountList"></div>
+<input class="account-input" id="loginUsername" placeholder="Username" autocomplete="off">
+<input class="account-input" id="loginPassword" type="password" placeholder="Password" maxlength="64">
+<button class="submit-button" id="loginAccount">Sign In</button><div class="message" id="signinMessage"></div>
+<div class="switch-text">Don't have an account? <span id="goSignup">Sign Up</span></div></div></div>
+<div class="player-menu" id="playerMenu">
+<button class="hamburger" id="hamburger"><span></span><span></span><span></span></button><div class="player-menu-title">Main Menu</div>
+<button class="submissions-button" id="openSubmissions" title="Submistions Panel" aria-label="Submistions Panel"></button>
+<div class="submissions-page" id="submissionsPage"><div class="submissions-header"><div class="submissions-title">Submistions</div><button class="submissions-close" id="closeSubmissions">×</button></div><div class="submission-list" id="ownerSubmissionList"></div></div>
+<div class="submit-menu-page" id="submitMenuPage"><div class="submissions-header"><div class="submissions-title">Submit</div><button class="submissions-close" id="closeSubmitMenu">×</button></div><div class="submit-menu-actions"><button class="submit-menu-choice" id="openMySubmissions">My Submistions</button><button class="submit-menu-choice" id="openSubmitNew">Submit new</button></div></div>
+<div class="submit-new-page" id="submitNewPage"><div class="submissions-header"><button class="submit-back" id="submitNewBack">‹</button><div class="submissions-title">Submit new</div><button class="submissions-close" id="closeSubmitNew">×</button></div><div class="submit-form">
+<label class="submit-label" for="submissionName">Submistion name</label><input class="submit-field" id="submissionName" maxlength="80" placeholder="Enter submission name">
+<label class="submit-label" for="submissionDescription">Submistion Description</label><textarea class="submit-field submit-description" id="submissionDescription" maxlength="400" placeholder="Describe your submission (max 400 characters)"></textarea><div class="submit-counter" id="submissionCounter">0/400</div>
+<label class="submit-label" for="submissionScreenshot">Screenshot</label><input class="submit-file" id="submissionScreenshot" type="file" accept="image/png,image/jpeg,image/webp"><div class="submit-file-name" id="submissionFileName">Choose a screenshot image</div>
+<label class="submit-label" for="submissionRobloxUsername">Roblox Username</label><input class="submit-field" id="submissionRobloxUsername" maxlength="20" placeholder="Your Roblox username"><button class="send-submission-button" id="sendSubmission" disabled>Submit</button><div class="submission-form-message" id="submissionFormMessage"></div></div></div>
+<div class="my-submissions-page" id="mySubmissionsPage"><div class="submissions-header"><div class="submissions-title">My Submistions</div><button class="submissions-close" id="closeMySubmissions">×</button></div><div class="submission-list" id="mySubmissionList"></div></div>
+<div class="submission-view-page" id="submissionViewPage"><div class="submissions-header"><div class="submissions-title">Submission</div><button class="submissions-close" id="closeSubmissionViewTop">×</button></div><div class="submission-view-content" id="submissionViewContent"></div><button class="submission-view-close" id="closeSubmissionView">Close</button></div>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="sidebar" id="sidebar"><div class="sidebar-header"><button class="sidebar-close" id="sidebarClose">×</button><div class="sidebar-user"><div class="sidebar-avatar">👤</div><div><div class="sidebar-username" id="sidebarUsername">Player</div><div class="sidebar-label">Player</div></div></div></div>
+<div class="sidebar-content"><div class="sidebar-divider"></div><button class="sidebar-settings-button" id="openSettings"><span class="settings-icon">⚙</span><span>Settings</span></button><button class="signout-button" id="signOutButton">Sign out</button></div></div>
+<div class="settings-page" id="settingsPage"><div class="page-topbar"><button class="page-back" id="settingsBack">‹</button><div class="page-title">Settings</div></div><button class="account-info-button" id="openAccountInfo"><span>Account Info</span><span class="account-info-arrow">›</span></button></div>
+<div class="account-info-page" id="accountInfoPage"><div class="page-topbar"><button class="page-back" id="accountInfoBack">‹</button><div class="page-title">Account Info</div></div>
+<div class="info-content"><div class="info-row"><div class="info-left"><div class="info-label">Username</div><div class="info-value" id="infoUsername">Player</div></div><button class="edit-button" id="editUsername">✏️</button></div>
+<div class="info-row"><div class="info-left"><div class="info-label">Password</div><div class="info-value" id="infoPassword">••••••••</div></div><div class="info-actions"><button class="edit-button" id="editPassword">✏️</button></div></div>
+<div class="info-row"><div class="info-left"><div class="info-label">Age Group</div><div class="info-value" id="infoAge">0</div></div><div id="ageAction"></div></div>
+<div class="info-row"><div class="info-left"><div class="info-label">Email</div><div class="info-value" id="infoEmail">Not connected</div></div><div class="info-actions" id="emailAction"></div></div></div></div>
+</div>
+<div class="edit-overlay" id="editOverlay"><div class="edit-window"><div class="edit-heading" id="editHeading">Edit</div><div class="edit-description" id="editDescription"></div><div id="editFields"></div><div class="edit-message" id="editMessage"></div><div class="edit-actions"><button class="cancel-edit" id="cancelEdit">Cancel</button><button class="confirm-edit" id="confirmEdit">Continue</button></div></div></div>
+<script>
+const games=[
+{name:"Brookhaven",image:"https://tr.rbxcdn.com/180DAY-0e18b6e13b7362ff27e0fdb9f70cd516/768/432/Image/Webp/noFilter"},
+{name:"Blox Fruits",image:"https://tr.rbxcdn.com/180DAY-09e621f1df2e404a391adf389d2bea47/768/432/Image/Webp/noFilter"},
+{name:"Adopt Me!",image:"https://tr.rbxcdn.com/180DAY-b973133039b30da2e7ba1ec2e34463c0/768/432/Image/Webp/noFilter"},
+{name:"99 Nights in the Forest",image:"https://tr.rbxcdn.com/180DAY-9b1ddf944c04eebc16e204816b97844c/768/432/Image/Webp/noFilter"},
+{name:"RIVALS",image:"https://tr.rbxcdn.com/180DAY-fb02f48458ff689309df8d52bf516d04/768/432/Image/Webp/noFilter"},
+{name:"Murder Mystery 2",image:"https://tr.rbxcdn.com/180DAY-5ba706807447783862364dfef7a465ff/500/280/Image/Jpeg/noFilter"},
+{name:"Dress to Impress",image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREmePVoNkr8OLThs1258H-eDikEll5RMTKtx63DjXXTjX23zTK9GsSooGm&s=10"},
+{name:"Steal a Brainrot",image:"https://tr.rbxcdn.com/180DAY-f2e8086f7d95e65346342208ea542e0d/768/432/Image/Webp/noFilter"},
+{name:"Grow a Garden",image:"https://tr.rbxcdn.com/180DAY-80c135ef6d80901dccfc1e56a79e6974/768/432/Image/Webp/noFilter"},
+{name:"Tower of Hell",image:"https://tr.rbxcdn.com/180DAY-ff4c1c899eb6e77d2efe6764d4120485/500/280/Image/Jpeg/noFilter"}];
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+function createCard(g){const c=document.createElement("div");c.className="game-card";const b=document.createElement("div");b.className="image-box";const i=document.createElement("img");i.className="game-image";i.alt=g.name;i.src=g.image;const t=document.createElement("div");t.className="game-name";t.textContent=g.name;b.append(i);c.append(b,t);return c}
+function createRow(n){const r=document.createElement("div");r.className="game-row";const t=document.createElement("div");t.className="track";if(n%2)t.classList.add("reverse");const a=shuffle(games);a.concat(a).forEach(g=>t.append(createCard(g)));r.append(t);return r}
+function buildBackground(){document.querySelectorAll(".game-row").forEach(x=>x.remove());const h=innerWidth>=700?162:125;for(let i=0;i<Math.ceil(innerHeight/h)+1;i++)document.getElementById("landing").append(createRow(i))}
+buildBackground();let resizeTimer;addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(buildBackground,250)});
+const $=id=>document.getElementById(id),signupOverlay=$("signupOverlay"),signinOverlay=$("signinOverlay");
+function closeAll(){signupOverlay.classList.remove("active");signinOverlay.classList.remove("active")}
+$("openSignup").onclick=()=>{closeAll();signupOverlay.classList.add("active")};
+$("openSignin").onclick=()=>{closeAll();renderAccounts();signinOverlay.classList.add("active")};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("active"));
+$("goSignin").onclick=()=>{closeAll();renderAccounts();signinOverlay.classList.add("active")};$("goSignup").onclick=()=>{closeAll();signupOverlay.classList.add("active")};
+const STORAGE_KEY="roblox_demo_accounts_v1",SESSION_KEY="roblox_demo_active_v1";
+function getAccounts(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch{return []}}
+function saveAccounts(a){localStorage.setItem(STORAGE_KEY,JSON.stringify(a))}
+function showMessage(id,t,color="#8dc5ff"){$(id).textContent=t;$(id).style.color=color}
+function createSalt(){return Array.from(crypto.getRandomValues(new Uint8Array(16))).join(",")}
+async function hashPassword(p,s){if(!crypto.subtle)throw Error("SECURE_CONTEXT");const d=new TextEncoder().encode(p+":"+s);const h=await crypto.subtle.digest("SHA-256",d);return Array.from(new Uint8Array(h)).join(",")}
+function calculateAge(v){if(!v)return 0;const b=new Date(v+"T00:00:00");if(isNaN(b))return 0;const t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return Math.max(0,a)}
+function validBirthDate(v){if(!v)return false;const d=new Date(v+"T00:00:00"),t=new Date();t.setHours(23,59,59,999);return !isNaN(d)&&d<=t}
+function getTodayString(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function maskEmail(e){return e?e.charAt(0)+"•••••":""}
+let currentUsername="",selectedAccount="";
+function getCurrentAccount(){return getAccounts().find(a=>a.username===currentUsername)}
+function updateOwnerPanel(){const a=getCurrentAccount();const b=$("openSubmissions");b.style.display=a?"flex":"none";b.title=a&&a.username.toLowerCase()==="owner"?"Submistions Panel":"Submit";b.setAttribute("aria-label",b.title)}
+function updateAccountDisplay(a){if(!a)return;$("infoUsername").textContent=a.username;$("sidebarUsername").textContent=a.username;updateOwnerPanel();let d="••••••••";if(a.passwordFirst!==undefined&&a.passwordLast!==undefined)d=a.passwordFirst+"•••••"+a.passwordLast;$("infoPassword").textContent=d;$("infoAge").textContent=a.birthDate?String(calculateAge(a.birthDate)):"0";$("infoEmail").textContent=a.email?maskEmail(a.email):"Not connected";
+const aa=$("ageAction");aa.innerHTML="";const ab=document.createElement("button");ab.className=a.birthDate?"edit-button":"enter-age-button";ab.textContent=a.birthDate?"✏️":"Enter age";ab.onclick=()=>openEdit("age");aa.append(ab);
+const ea=$("emailAction");ea.innerHTML="";const eb=document.createElement("button");eb.className="enter-age-button";eb.textContent=a.email?"Edit email":"Enter email";eb.onclick=()=>openEdit("email");ea.append(eb)}
+$("createAccount").onclick=async()=>{const username=$("newUsername").value.trim(),password=$("newPassword").value,birthDate=$("newBirthDate").value;if(username.length<3){showMessage("signupMessage","Username must be at least 3 characters.","#ff8585");return}if(!/^[a-zA-Z0-9_]+$/.test(username)){showMessage("signupMessage","Only letters, numbers and _ allowed.","#ff8585");return}if(password.length<4){showMessage("signupMessage","Password must be at least 4 characters.","#ff8585");return}if(!validBirthDate(birthDate)){showMessage("signupMessage","Please enter a valid Birth Date.","#ff8585");return}const a=getAccounts();if(a.some(x=>x.username.toLowerCase()===username.toLowerCase())){showMessage("signupMessage","Username already exists!","#ff8585");return}try{const salt=createSalt(),hash=await hashPassword(password,salt);a.push({username,salt,hash,passwordFirst:password[0],passwordLast:password[password.length-1],birthDate,email:"",createdAt:Date.now(),lastLogin:null});saveAccounts(a);$("newUsername").value=$("newPassword").value=$("newBirthDate").value="";showMessage("signupMessage","Account created successfully!","#67e6a5")}catch(e){showMessage("signupMessage","Secure storage unavailable. Use HTTPS or localhost.","#ff8585")}};
+function renderAccounts(){const list=$("accountList"),a=getAccounts();list.innerHTML="";if(!a.length){list.innerHTML='<div class="empty-list">No accounts on this device yet.</div>';return}a.forEach(x=>{const b=document.createElement("button");b.className="account-item";if(selectedAccount===x.username)b.classList.add("selected");const av=document.createElement("div");av.className="account-avatar";av.textContent="👤";const inf=document.createElement("div");inf.className="account-info";const n=document.createElement("strong");n.textContent=x.username;const s=document.createElement("small");s.textContent=x.lastLogin?"Previously signed in":"Created on this device";inf.append(n,s);b.append(av,inf);b.onclick=()=>{selectedAccount=x.username;$("loginUsername").value=x.username;renderAccounts();showMessage("signinMessage","Enter your password.");$("loginPassword").focus()};list.append(b)})}
+$("loginAccount").onclick=async()=>{const username=$("loginUsername").value.trim(),password=$("loginPassword").value;if(!username||!password){showMessage("signinMessage","Enter username and password.","#ff8585");return}const a=getAccounts(),i=a.findIndex(x=>x.username.toLowerCase()===username.toLowerCase());if(i<0){showMessage("signinMessage","Account not found on this device!","#ff8585");return}try{if(await hashPassword(password,a[i].salt)!==a[i].hash){showMessage("signinMessage","Incorrect password!","#ff8585");return}}catch(e){showMessage("signinMessage","Secure login unavailable.","#ff8585");return}a[i].lastLogin=Date.now();saveAccounts(a);currentUsername=a[i].username;localStorage.setItem(SESSION_KEY,currentUsername);updateAccountDisplay(a[i]);closeAll();$("landing").style.display=$("menuButtons").style.display="none";$("playerMenu").classList.add("active");$("loginPassword").value=$("loginUsername").value=""};
+const submissionsPage=$("submissionsPage");$("openSubmissions").onclick=()=>{if(getCurrentAccount()?.username.toLowerCase()==="owner")submissionsPage.classList.add("active")};$("closeSubmissions").onclick=()=>submissionsPage.classList.remove("active");
+const submitMenuPage=$("submitMenuPage"),submitNewPage=$("submitNewPage"),mySubmissionsPage=$("mySubmissionsPage"),submissionViewPage=$("submissionViewPage");
+const SUBMISSIONS_KEY="roblox_games_submissions_v1";
+function getSubmissions(){try{return JSON.parse(localStorage.getItem(SUBMISSIONS_KEY))||[]}catch{return []}}
+function saveSubmissions(items){localStorage.setItem(SUBMISSIONS_KEY,JSON.stringify(items))}
+function showOnlySubmissionPage(page){[submissionsPage,submitMenuPage,submitNewPage,mySubmissionsPage,submissionViewPage].forEach(p=>p.classList.remove("active"));if(page)page.classList.add("active")}
+$("openSubmissions").onclick=()=>{const a=getCurrentAccount();if(!a)return;if(a.username.toLowerCase()==="owner"){renderOwnerSubmissions();showOnlySubmissionPage(submissionsPage)}else showOnlySubmissionPage(submitMenuPage)};
+$("closeSubmitMenu").onclick=()=>showOnlySubmissionPage(null);$("openSubmitNew").onclick=()=>{resetSubmissionForm();showOnlySubmissionPage(submitNewPage)};
+$("submitNewBack").onclick=()=>showOnlySubmissionPage(submitMenuPage);$("closeSubmitNew").onclick=()=>showOnlySubmissionPage(null);
+$("openMySubmissions").onclick=()=>{renderMySubmissions();showOnlySubmissionPage(mySubmissionsPage)};$("closeMySubmissions").onclick=()=>showOnlySubmissionPage(submitMenuPage);
+$("closeSubmissionViewTop").onclick=()=>{if($("submissionViewPage").dataset.fromOwner==="yes"){renderOwnerSubmissions();showOnlySubmissionPage(submissionsPage)}else{renderMySubmissions();showOnlySubmissionPage(mySubmissionsPage)}};$("closeSubmissionView").onclick=$("closeSubmissionViewTop").onclick;
+function makeSubmissionRow(item){const row=document.createElement("div");row.className="submission-list-item";const name=document.createElement("div");name.className="submission-list-user";name.textContent=item.username;const view=document.createElement("button");view.className="submission-view-button";view.textContent="View";view.onclick=()=>openSubmissionView(item);row.append(name,view);return row}
+function renderOwnerSubmissions(){const list=$("ownerSubmissionList");list.innerHTML="";const items=getSubmissions().slice().reverse();if(!items.length){const e=document.createElement("div");e.className="submission-empty";e.textContent="No submissions yet.";list.append(e);return}items.forEach(x=>list.append(makeSubmissionRow(x)))}
+function renderMySubmissions(){const list=$("mySubmissionList");list.innerHTML="";const items=getSubmissions().filter(x=>x.username===currentUsername).reverse();if(!items.length){const e=document.createElement("div");e.className="submission-empty";e.textContent="You have not submitted anything yet.";list.append(e);return}items.forEach(x=>list.append(makeSubmissionRow(x)))}
+function openSubmissionView(item){$("submissionViewPage").dataset.fromOwner=getCurrentAccount()?.username.toLowerCase()==="owner"?"yes":"no";const box=$("submissionViewContent");box.innerHTML="";function detail(label,value){const w=document.createElement("div");w.className="submission-detail";const l=document.createElement("div");l.className="submission-detail-label";l.textContent=label;const v=document.createElement("div");v.className="submission-detail-value";v.textContent=value;w.append(l,v);box.append(w)}
+detail("Submistion name",item.name);detail("Submistion Description",item.description||"—");if(item.screenshot){const w=document.createElement("div");w.className="submission-detail";const l=document.createElement("div");l.className="submission-detail-label";l.textContent="Screenshot";const img=document.createElement("img");img.className="submission-screenshot";img.src=item.screenshot;img.alt="Submission screenshot";w.append(l,img);box.append(w)}
+const w=document.createElement("div");w.className="submission-detail";const l=document.createElement("div");l.className="submission-detail-label";l.textContent="Roblox Username";const row=document.createElement("div");row.className="roblox-copy-row";const v=document.createElement("div");v.className="submission-detail-value";v.textContent=item.robloxUsername;const copy=document.createElement("button");copy.className="copy-roblox-button";copy.textContent="Copy";copy.onclick=async()=>{try{await navigator.clipboard.writeText(item.robloxUsername)}catch{const t=document.createElement("textarea");t.value=item.robloxUsername;document.body.append(t);t.select();document.execCommand("copy");t.remove()}copy.textContent="Copied!"};row.append(v,copy);w.append(l,row);box.append(w);showOnlySubmissionPage(submissionViewPage)}
+const submissionName=$("submissionName"),submissionDescription=$("submissionDescription"),submissionScreenshot=$("submissionScreenshot"),submissionRobloxUsername=$("submissionRobloxUsername"),sendSubmission=$("sendSubmission");
+function validateSubmissionForm(){const f=submissionScreenshot.files[0];const valid=!!submissionName.value.trim()&&submissionDescription.value.length<=400&&!!f&&!!submissionRobloxUsername.value.trim();sendSubmission.disabled=!valid;sendSubmission.classList.toggle("ready",valid)}
+function resetSubmissionForm(){submissionName.value="";submissionDescription.value="";submissionScreenshot.value="";submissionRobloxUsername.value="";$("submissionCounter").textContent="0/400";$("submissionFileName").textContent="Choose a screenshot image";$("submissionFormMessage").textContent="";validateSubmissionForm()}
+submissionName.addEventListener("input",validateSubmissionForm);submissionDescription.addEventListener("input",()=>{$("submissionCounter").textContent=submissionDescription.value.length+"/400";validateSubmissionForm()});submissionRobloxUsername.addEventListener("input",validateSubmissionForm);
+submissionScreenshot.addEventListener("change",()=>{const f=submissionScreenshot.files[0];if(f&&(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>1500000)){ $("submissionFormMessage").textContent="Choose a PNG, JPG or WEBP screenshot smaller than 1.5 MB.";submissionScreenshot.value=""}else{$("submissionFormMessage").textContent="";$("submissionFileName").textContent=f?f.name:"Choose a screenshot image"}validateSubmissionForm()});
+sendSubmission.onclick=()=>{if(sendSubmission.disabled)return;const file=submissionScreenshot.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const items=getSubmissions();items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),username:currentUsername,name:submissionName.value.trim(),description:submissionDescription.value.trim(),screenshot:reader.result,robloxUsername:submissionRobloxUsername.value.trim(),createdAt:Date.now()});saveSubmissions(items);$("submissionFormMessage").style.color="#159447";$("submissionFormMessage").textContent="Submission accepted!";sendSubmission.disabled=true;sendSubmission.classList.remove("ready");setTimeout(()=>{renderMySubmissions();showOnlySubmissionPage(mySubmissionsPage)},650)}catch(e){$("submissionFormMessage").style.color="#d33";$("submissionFormMessage").textContent="Could not save submission. Try a smaller screenshot."}};reader.readAsDataURL(file)};
+$("signOutButton").onclick=()=>{closeSidebar();showOnlySubmissionPage(null);settingsPage.classList.remove("active");accountInfoPage.classList.remove("active");currentUsername="";localStorage.removeItem(SESSION_KEY);$("playerMenu").classList.remove("active");$("landing").style.display="";$("menuButtons").style.display="flex";$("openSubmissions").style.display="none";$("loginPassword").value="";$("loginUsername").value=""};
+
+const sidebar=$("sidebar"),backdrop=$("sidebarBackdrop");function openSidebar(){sidebar.classList.add("open");backdrop.classList.add("open")}function closeSidebar(){sidebar.classList.remove("open");backdrop.classList.remove("open")}
+$("hamburger").onclick=openSidebar;$("sidebarClose").onclick=closeSidebar;backdrop.onclick=closeSidebar;
+const settingsPage=$("settingsPage"),accountInfoPage=$("accountInfoPage");
+$("openSettings").onclick=()=>{closeSidebar();settingsPage.classList.add("active")};$("settingsBack").onclick=()=>settingsPage.classList.remove("active");
+$("openAccountInfo").onclick=()=>{settingsPage.classList.remove("active");accountInfoPage.classList.add("active");updateAccountDisplay(getCurrentAccount())};
+$("accountInfoBack").onclick=()=>{accountInfoPage.classList.remove("active");settingsPage.classList.add("active")};
+const editOverlay=$("editOverlay"),editHeading=$("editHeading"),editDescription=$("editDescription"),editFields=$("editFields"),editMessage=$("editMessage"),confirmEdit=$("confirmEdit");
+let editType="",editStep=1,captchaAnswer=0,pendingValue="";
+function showEditMessage(t,c="#d33"){editMessage.textContent=t;editMessage.style.color=c}
+function openEdit(type){editType=type;editStep=1;editFields.innerHTML="";showEditMessage("");const a=getCurrentAccount();if(!a)return;
+if(type==="username"){editHeading.textContent="Change Username";editDescription.textContent="Enter your new username.";editFields.innerHTML='<input class="edit-input" id="newEditUsername" maxlength="20" placeholder="New username">'}
+if(type==="password"){editHeading.textContent="Change Password";editDescription.textContent="Enter your current password and new password.";editFields.innerHTML='<input class="edit-input" id="currentEditPassword" type="password" placeholder="Current password"><input class="edit-input" id="newEditPassword" type="password" placeholder="New password" maxlength="64">'}
+if(type==="age"){editHeading.textContent="Change Birth Date";editDescription.textContent="Enter your date of birth.";editFields.innerHTML='<input class="edit-input" id="newEditBirthDate" type="date" max="'+getTodayString()+'" value="'+(a.birthDate||"")+'">'}
+if(type==="email"){editHeading.textContent="Email";editDescription.textContent="Add or change your contact email.";editFields.innerHTML='<input class="edit-input" id="newEditEmail" type="email" placeholder="Email address" value="'+(a.email||"")+'">'}
+confirmEdit.textContent="Continue";confirmEdit.onclick=handleEditConfirm;editOverlay.classList.add("active")}
+function closeEdit(){editOverlay.classList.remove("active");editFields.innerHTML=""}
+$("editUsername").onclick=()=>openEdit("username");$("editPassword").onclick=()=>openEdit("password");$("cancelEdit").onclick=closeEdit;
+function createCaptcha(){const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+1;captchaAnswer=a+b;editFields.innerHTML='<div class="captcha-box"><div class="captcha-question">'+a+' + '+b+' = ?</div><input class="edit-input" id="captchaInput" type="number" placeholder="Answer" style="margin-bottom:0;text-align:center"></div>';confirmEdit.textContent="Verify";showEditMessage("Please solve the CAPTCHA.","#555")}
+async function handleEditConfirm(){const a=getAccounts(),i=a.findIndex(x=>x.username===currentUsername);if(i<0)return;const account=a[i];if(editStep===1){if(editType==="username"){const v=$("newEditUsername").value.trim();if(v.length<3||!/^[a-zA-Z0-9_]+$/.test(v)){showEditMessage("Invalid username.");return}if(a.some(x=>x.username.toLowerCase()===v.toLowerCase()&&x.username!==currentUsername)){showEditMessage("Username already taken.");return}pendingValue=v}
+else if(editType==="password"){const old=$("currentEditPassword").value,n=$("newEditPassword").value;if(!n||n.length<4){showEditMessage("New password must be at least 4 characters.");return}if(await hashPassword(old,account.salt)!==account.hash){showEditMessage("Current password is incorrect.");return}pendingValue=n}
+else if(editType==="age"){pendingValue=$("newEditBirthDate").value;if(!validBirthDate(pendingValue)){showEditMessage("Enter a valid birth date.");return}}
+else if(editType==="email"){pendingValue=$("newEditEmail").value.trim().toLowerCase();if(!validEmail(pendingValue)){showEditMessage("Enter a valid email address.");return}}
+editStep=2;createCaptcha();return}
+if($("captchaInput").value===""||Number($("captchaInput").value)!==captchaAnswer){showEditMessage("Incorrect CAPTCHA.");return}
+if(editType==="username"){a[i].username=pendingValue;currentUsername=pendingValue;localStorage.setItem(SESSION_KEY,currentUsername)}
+if(editType==="password"){const salt=createSalt();a[i].salt=salt;a[i].hash=await hashPassword(pendingValue,salt);a[i].passwordFirst=pendingValue[0];a[i].passwordLast=pendingValue[pendingValue.length-1]}
+if(editType==="age")a[i].birthDate=pendingValue;if(editType==="email")a[i].email=pendingValue;saveAccounts(a);updateAccountDisplay(a[i]);showEditMessage("Successfully saved!","#159447");confirmEdit.textContent="Done";confirmEdit.onclick=closeEdit}
+</script>
+</body>
+</html>
